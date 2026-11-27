@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import {
@@ -16,72 +15,95 @@ import {
   FormControl,
   InputLabel,
   Alert,
+  Slider,
 } from '@mui/material';
 
 import { Link as RouterLink } from 'react-router-dom';
-import Autocomplete, {
-  createFilterOptions,
-} from '@mui/material/Autocomplete';
 
 import useProducts from '../../hooks/useProducts';
 import useAddToCart from '../../hooks/useAddToCart';
+
 import { useTranslation } from 'react-i18next';
-import staticProducts from '../../data/staticProducts';
 
-const filterOptions = createFilterOptions({
-  matchFrom: 'start',
-  stringify: (option) => option.name || '',
-});
-
-const Products = () => {
+export default function Products() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(6);
-  const [sortBy, setSortBy] = useState('price');
   const [ascending, setAscending] = useState(false);
   const [search, setSearch] = useState('');
+  const [priceRange, setPriceRange] = useState([0, 5000]);
 
   const { data, isLoading, isError } = useProducts({
     page,
     limit,
-    sortBy,
+    sortBy: 'price',
     ascending,
   });
 
-  const { mutate: addToCart } = useAddToCart();
+  const {
+    mutate: addToCart,
+    isPending: isAdding,
+  } = useAddToCart();
+
   const { t } = useTranslation();
 
   const products = data?.response?.data || [];
-  const allProducts = [...products, ...staticProducts];
 
-  const filteredProducts = allProducts.filter((product) =>
-    (product.name || '')
-      .toLowerCase()
-      .includes(search.trim().toLowerCase())
-  );
+  const gold = '#D6AE45';
+  const background = '#0b0b0b';
+  const cardBackground = '#111111';
+
+  // Search and price filtering
+  const filteredProducts = products.filter((product) => {
+    const name = (product.name || '').toLowerCase();
+    const searchValue = search.trim().toLowerCase();
+    const price = Number(product.price);
+
+    return (
+      name.includes(searchValue) &&
+      price >= priceRange[0] &&
+      price <= priceRange[1]
+    );
+  });
 
   const handleLimitChange = (event) => {
     setLimit(Number(event.target.value));
     setPage(1);
   };
 
+  const handleReset = () => {
+    setSearch('');
+    setPriceRange([0, 5000]);
+    setAscending(false);
+    setPage(1);
+  };
+
+  // Loading
   if (isLoading) {
     return (
       <Box
         sx={{
-          minHeight: '50vh',
+          minHeight: '70vh',
+          backgroundColor: background,
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
         }}
       >
-        <CircularProgress />
+        <CircularProgress sx={{ color: gold }} />
       </Box>
     );
   }
 
+  // Error
   if (isError) {
     return (
-      <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3 }}>
+      <Box
+        sx={{
+          minHeight: '70vh',
+          backgroundColor: background,
+          p: 4,
+        }}
+      >
         <Alert severity="error">
           Error loading products. Please try again later.
         </Alert>
@@ -91,258 +113,495 @@ const Products = () => {
 
   return (
     <Box
-      component="section"
+      component="main"
       sx={{
+        minHeight: '100vh',
         width: '100%',
-        maxWidth: 1400,
-        mx: 'auto',
+        backgroundColor: background,
+        color: '#fff',
+        py: { xs: 4, md: 7 },
         px: { xs: 2, sm: 3, md: 5 },
-        py: { xs: 3, sm: 4, md: 6 },
         boxSizing: 'border-box',
       }}
     >
-      {/* Page title */}
-      <Typography
-        component="h1"
-        variant="h3"
-        sx={{
-          textAlign: 'center',
-          fontWeight: 700,
-          fontSize: {
-            xs: '1.8rem',
-            sm: '2.2rem',
-            md: '2.8rem',
-          },
-          mb: { xs: 3, md: 5 },
-        }}
-      >
-        {t('Products')}
-      </Typography>
-
-      {/* Search */}
-      <Autocomplete
-        options={allProducts}
-        getOptionLabel={(option) => option.name || ''}
-        filterOptions={filterOptions}
-        inputValue={search}
-        onInputChange={(event, value) => setSearch(value)}
-        noOptionsText="No products found"
-        sx={{
-          width: '100%',
-          maxWidth: 500,
-          mx: 'auto',
-          mb: 3,
-        }}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label="Search Products"
-            placeholder="Enter product name"
-            fullWidth
-          />
-        )}
-      />
-
-      {/* Sorting and display controls */}
       <Box
         sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            sm: 'repeat(3, minmax(0, 1fr))',
-          },
-          gap: 2,
-          maxWidth: 850,
+          maxWidth: 1400,
           mx: 'auto',
-          mb: 4,
         }}
       >
-        <FormControl fullWidth size="small">
-          <InputLabel id="sort-by-label">Sort By</InputLabel>
-          <Select
-            labelId="sort-by-label"
-            value={sortBy}
-            label="Sort By"
-            onChange={(event) => {
-              setSortBy(event.target.value);
-              setPage(1);
+        {/* PAGE HEADER */}
+
+        <Box
+          sx={{
+            textAlign: 'center',
+            mb: 6,
+          }}
+        >
+          <Typography
+            sx={{
+              color: gold,
+              fontSize: 13,
+              fontWeight: 700,
+              letterSpacing: 5,
+              mb: 2,
             }}
           >
-            <MenuItem value="price">Price</MenuItem>
-          </Select>
-        </FormControl>
+            KASHOP COLLECTION
+          </Typography>
 
-        <FormControl fullWidth size="small">
-          <InputLabel id="sort-order-label">Order</InputLabel>
-          <Select
-            labelId="sort-order-label"
-            value={ascending ? 'asc' : 'desc'}
-            label="Order"
-            onChange={(event) => {
-              setAscending(event.target.value === 'asc');
-              setPage(1);
+          <Typography
+            component="h1"
+            sx={{
+              fontSize: {
+                xs: 36,
+                md: 54,
+              },
+              fontWeight: 800,
+              color: '#fff',
+              mb: 2,
             }}
           >
-            <MenuItem value="desc">Descending</MenuItem>
-            <MenuItem value="asc">Ascending</MenuItem>
-          </Select>
-        </FormControl>
+            OUR SHOP
+          </Typography>
 
-        <FormControl fullWidth size="small">
-          <InputLabel id="product-limit-label">Products</InputLabel>
-          <Select
-            labelId="product-limit-label"
-            value={limit}
-            label="Products"
-            onChange={handleLimitChange}
+          <Typography
+            sx={{
+              color: '#aaa',
+              maxWidth: 650,
+              mx: 'auto',
+              lineHeight: 1.8,
+            }}
           >
-            <MenuItem value={3}>3</MenuItem>
-            <MenuItem value={6}>6</MenuItem>
-            <MenuItem value={9}>9</MenuItem>
-          </Select>
-        </FormControl>
-      </Box>
-
-      {/* Product grid */}
-      {filteredProducts.length === 0 ? (
-        <Box sx={{ py: 5, textAlign: 'center' }}>
-          <Typography variant="h6" color="text.secondary">
-            No products found.
+            Discover our collection of premium technology
+            products and find the perfect device for you.
           </Typography>
         </Box>
-      ) : (
-        <Grid container spacing={{ xs: 2, sm: 3 }}>
-          {filteredProducts.map((product) => (
-            <Grid
-              key={product.id}
-              size={{
-                xs: 12,
-                sm: 6,
-                md: 4,
+
+        {/* SEARCH */}
+
+        <Box
+          sx={{
+            maxWidth: 600,
+            mx: 'auto',
+            mb: 6,
+          }}
+        >
+          <TextField
+            fullWidth
+            placeholder="Search for products..."
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                color: '#fff',
+                backgroundColor: '#151515',
+                borderRadius: 0,
+
+                '& fieldset': {
+                  borderColor: '#444',
+                },
+
+                '&:hover fieldset': {
+                  borderColor: gold,
+                },
+
+                '&.Mui-focused fieldset': {
+                  borderColor: gold,
+                },
+              },
+
+              '& input::placeholder': {
+                color: '#999',
+                opacity: 1,
+              },
+            }}
+          />
+        </Box>
+
+        {/* SHOP CONTENT */}
+
+        <Grid container spacing={4}>
+
+          {/* FILTER SIDEBAR */}
+
+          <Grid size={{ xs: 12, md: 3 }}>
+            <Box
+              sx={{
+                backgroundColor: cardBackground,
+                border: '1px solid #292929',
+                p: 3,
+                position: { md: 'sticky' },
+                top: 100,
               }}
             >
-              <Card
+              <Typography
                 sx={{
-                  height: '100%',
+                  color: gold,
+                  fontSize: 20,
+                  fontWeight: 800,
+                  mb: 4,
+                }}
+              >
+                FILTER PRODUCTS
+              </Typography>
+
+              <Typography
+                sx={{
+                  color: '#fff',
+                  fontWeight: 600,
+                  mb: 2,
+                }}
+              >
+                Price Range
+              </Typography>
+
+              <Slider
+                value={priceRange}
+                onChange={(event, newValue) => {
+                  setPriceRange(newValue);
+                }}
+                valueLabelDisplay="auto"
+                min={0}
+                max={5000}
+                sx={{
+                  color: gold,
+                  mb: 2,
+                }}
+              />
+
+              <Box
+                sx={{
                   display: 'flex',
-                  flexDirection: 'column',
-                  borderRadius: 3,
-                  overflow: 'hidden',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
-                  transition: 'box-shadow 0.2s ease, transform 0.2s ease',
+                  justifyContent: 'space-between',
+                  color: gold,
+                  mb: 4,
+                }}
+              >
+                <Typography>${priceRange[0]}</Typography>
+                <Typography>${priceRange[1]}</Typography>
+              </Box>
+
+              <Typography
+                sx={{
+                  color: '#fff',
+                  fontWeight: 600,
+                  mb: 2,
+                }}
+              >
+                Sort Products
+              </Typography>
+
+              <FormControl fullWidth size="small">
+                <Select
+                  value={ascending ? 'asc' : 'desc'}
+                  onChange={(event) => {
+                    setAscending(event.target.value === 'asc');
+                    setPage(1);
+                  }}
+                  sx={{
+                    color: '#fff',
+
+                    '& .MuiOutlinedInput-notchedOutline': {
+                      borderColor: '#444',
+                    },
+
+                    '&:hover .MuiOutlinedInput-notchedOutline': {
+                      borderColor: gold,
+                    },
+
+                    '& .MuiSvgIcon-root': {
+                      color: gold,
+                    },
+                  }}
+                >
+                  <MenuItem value="desc">
+                    Price: High to Low
+                  </MenuItem>
+
+                  <MenuItem value="asc">
+                    Price: Low to High
+                  </MenuItem>
+                </Select>
+              </FormControl>
+
+              <Button
+                fullWidth
+                onClick={handleReset}
+                sx={{
+                  mt: 4,
+                  py: 1.5,
+                  color: '#111',
+                  backgroundColor: gold,
+                  fontWeight: 800,
+                  borderRadius: 0,
+
                   '&:hover': {
-                    boxShadow: 4,
-                    transform: { sm: 'translateY(-3px)' },
+                    backgroundColor: '#f0cc67',
                   },
                 }}
               >
-                <CardMedia
-                  component="img"
-                  image={product.image}
-                  alt={product.name || 'Product'}
-                  loading="lazy"
-                  sx={{
-                    width: '100%',
-                    maxWidth: 240,
-                    height: { xs: 190, sm: 220 },
-                    objectFit: 'contain',
-                    mx: 'auto',
-                    mt: 2,
-                    px: 2,
-                    boxSizing: 'border-box',
-                  }}
-                />
+                RESET FILTERS
+              </Button>
+            </Box>
+          </Grid>
 
-                <CardContent
+          {/* PRODUCTS GRID */}
+
+          <Grid size={{ xs: 12, md: 9 }}>
+
+            {/* PRODUCTS HEADER */}
+
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 2,
+                mb: 3,
+              }}
+            >
+              <Box>
+                <Typography
+                  component="h2"
                   sx={{
-                    flexGrow: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    textAlign: 'center',
-                    p: { xs: 2, sm: 3 },
+                    fontSize: 28,
+                    fontWeight: 700,
+                    color: '#fff',
                   }}
                 >
-                  <Typography
-                    component="h2"
-                    variant="h6"
-                    sx={{
-                      width: '100%',
-                      fontWeight: 600,
-                      fontSize: { xs: '1rem', sm: '1.15rem' },
-                      overflowWrap: 'anywhere',
-                      mb: 1,
+                  Curated Excellence
+                </Typography>
+
+                <Typography
+                  sx={{
+                    color: '#888',
+                    fontSize: 14,
+                    mt: 1,
+                  }}
+                >
+                  Showing {filteredProducts.length} products
+                </Typography>
+              </Box>
+
+              <FormControl
+                size="small"
+                sx={{
+                  minWidth: 140,
+
+                  '& .MuiInputLabel-root': {
+                    color: '#aaa',
+                  },
+
+                  '& .MuiSelect-select': {
+                    color: '#fff',
+                  },
+
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#444',
+                  },
+
+                  '& .MuiSvgIcon-root': {
+                    color: gold,
+                  },
+                }}
+              >
+                <InputLabel>Show</InputLabel>
+
+                <Select
+                  value={limit}
+                  label="Show"
+                  onChange={handleLimitChange}
+                >
+                  <MenuItem value={3}>3 Products</MenuItem>
+                  <MenuItem value={6}>6 Products</MenuItem>
+                  <MenuItem value={9}>9 Products</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+
+            {/* EMPTY STATE */}
+
+            {filteredProducts.length === 0 ? (
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  py: 10,
+                  border: '1px solid #292929',
+                }}
+              >
+                <Typography
+                  sx={{
+                    color: '#aaa',
+                    fontSize: 18,
+                  }}
+                >
+                  No products found.
+                </Typography>
+              </Box>
+            ) : (
+
+              /* PRODUCT CARDS */
+
+              <Grid container spacing={3}>
+                {filteredProducts.map((product) => (
+                  <Grid
+                    key={product.id}
+                    size={{
+                      xs: 12,
+                      sm: 6,
+                      lg: 4,
                     }}
                   >
-                    {product.name}
-                  </Typography>
+                    <Card
+                      sx={{
+                        height: '100%',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        backgroundColor: cardBackground,
+                        color: '#fff',
+                        border: '1px solid #292929',
+                        borderRadius: 1,
+                        overflow: 'hidden',
+                        transition: '0.3s ease',
 
-                  <Typography
-                    sx={{
-                      fontWeight: 600,
-                      fontSize: '1.1rem',
-                      mb: 2,
-                    }}
-                  >
-                    ${product.price}
-                  </Typography>
-<Box
-  sx={{
-    width: '100%',
-    display: 'flex',
-    flexDirection: { xs: 'column', sm: 'row' },
-    gap: 1,
-    mt: 'auto',
-  }}
->
-  {!product.isStatic && (
-    <>
-      <Button
-        fullWidth
-        variant="contained"
-        onClick={() =>
-          addToCart({
-            productId: product.id,
-            count: 1,
-          })
-        }
-        sx={{
-          textTransform: 'none',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {t('Add to Cart')}
-      </Button>
+                        '&:hover': {
+                          borderColor: gold,
+                          transform: 'translateY(-5px)',
+                          boxShadow: '0 10px 30px rgba(214,174,69,0.12)',
+                        },
+                      }}
+                    >
+                      {/* PRODUCT IMAGE */}
 
-      <Button
-        fullWidth
-        component={RouterLink}
-        to={`/products/${product.id}`}
-        variant="outlined"
-        sx={{
-          textTransform: 'none',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        View Details
-      </Button>
-    </>
-  )}
+                      <Box
+                        sx={{
+                          height: 220,
+                          backgroundColor: '#080808',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          p: 2,
+                        }}
+                      >
+                        <CardMedia
+                          component="img"
+                          image={product.image}
+                          alt={product.name || 'Product'}
+                          loading="lazy"
+                          sx={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'contain',
+                          }}
+                        />
+                      </Box>
 
-  {product.isStatic && (
-    <Typography color="text.secondary">
-      Display Product
-    </Typography>
-  )}
-</Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
+                      {/* PRODUCT INFORMATION */}
+
+                      <CardContent
+                        sx={{
+                          flexGrow: 1,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          p: 2.5,
+                        }}
+                      >
+                        <Typography
+                          component="h3"
+                          sx={{
+                            color: '#fff',
+                            fontSize: 18,
+                            fontWeight: 600,
+                            minHeight: 55,
+                            mb: 1,
+                          }}
+                        >
+                          {product.name}
+                        </Typography>
+
+                        <Typography
+                          sx={{
+                            color: gold,
+                            fontSize: 18,
+                            fontWeight: 700,
+                            mb: 3,
+                          }}
+                        >
+                          ${product.price}
+                        </Typography>
+
+                        <Box
+                          sx={{
+                            mt: 'auto',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 1.5,
+                          }}
+                        >
+                          {/* ADD TO CART */}
+
+                          <Button
+                            fullWidth
+                            variant="outlined"
+                            disabled={isAdding}
+                            onClick={() =>
+                              addToCart({
+                                ProductId: product.id,
+                                count: 1,
+                              })
+                            }
+                            sx={{
+                              color: '#fff',
+                              borderColor: '#555',
+                              borderRadius: 0,
+                              py: 1.3,
+                              fontWeight: 600,
+
+                              '&:hover': {
+                                borderColor: gold,
+                                backgroundColor: 'rgba(214,174,69,0.08)',
+                              },
+                            }}
+                          >
+                            {t('Add to Cart')}
+                          </Button>
+
+                          {/* VIEW DETAILS */}
+
+                          <Button
+                            fullWidth
+                            component={RouterLink}
+                            to={`/products/${product.id}`}
+                            sx={{
+                              color: gold,
+                              border: '1px solid #292929',
+                              borderRadius: 0,
+                              py: 1.2,
+                              fontWeight: 600,
+
+                              '&:hover': {
+                                borderColor: gold,
+                                backgroundColor: 'rgba(214,174,69,0.08)',
+                              },
+                            }}
+                          >
+                            View Details
+                          </Button>
+                        </Box>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            )}
+          </Grid>
         </Grid>
-      )}
+      </Box>
     </Box>
   );
-};
-
-export default Products;
+}

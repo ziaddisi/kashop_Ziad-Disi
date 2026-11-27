@@ -1,24 +1,34 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import AppBar from '@mui/material/AppBar';
-import Box from '@mui/material/Box';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
+import {
+  AppBar,
+  Box,
+  Toolbar,
+  Typography,
+  Button,
+  IconButton,
+  Menu,
+  MenuItem,
+  Badge,
+  Divider,
+  Tooltip,
+} from "@mui/material";
 
-import MenuIcon from '@mui/icons-material/Menu';
+import {
+  Menu as MenuIcon,
+  ShoppingCartOutlined,
+  Brightness4Outlined,
+  Brightness7Outlined,
+} from "@mui/icons-material";
 
-import { Link, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
-import useCart from '../../hooks/useCart';
-import useAuthStore from '../../store/useAuthStore';
-import useThemeStore from '../../hooks/useThemeStore';
+import useCart from "../../hooks/useCart";
+import useAuthStore from "../../store/useAuthStore";
+import useThemeStore from "../../hooks/useThemeStore";
 
-import i18n from '../../i18next';
+import i18n from "../../i18next";
 
 export default function Navbar() {
   const { t } = useTranslation();
@@ -26,14 +36,29 @@ export default function Navbar() {
 
   const [anchorEl, setAnchorEl] = useState(null);
 
+  // Authentication
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
 
+  // Cart
   const { data } = useCart();
   const cartCount = data?.items?.length || 0;
 
-  const { mode, toggleMode } = useThemeStore();
+  // Theme
+  const mode = useThemeStore((state) => state.mode);
+  const toggleMode = useThemeStore((state) => state.toggleMode);
 
+  const isDark = mode === "dark";
+
+  // Colors
+  const gold = "#D4AF37";
+  const goldHover = "#B8962E";
+
+  const background = isDark ? "#151515" : "#FFFFFF";
+  const textColor = isDark ? "#FFFFFF" : "#222222";
+  const borderColor = isDark ? "#333333" : "#EEEEEE";
+
+  // Mobile Menu
   const handleMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
   };
@@ -42,80 +67,346 @@ export default function Navbar() {
     setAnchorEl(null);
   };
 
+  // Language
   const changeLanguage = () => {
-    const newLanguage = i18n.language === 'ar' ? 'en' : 'ar';
+    const newLanguage = i18n.language === "ar" ? "en" : "ar";
+
     i18n.changeLanguage(newLanguage);
   };
 
+  // Logout
   const handleLogout = () => {
     logout();
     handleMenuClose();
-    navigate('/login');
+    navigate("/login");
+  };
+
+  // Navigation Button Style
+  const navButtonStyle = {
+    color: textColor,
+    fontWeight: 600,
+    fontSize: 14,
+    textTransform: "none",
+    px: 1.5,
+    py: 1,
+    minWidth: "auto",
+    position: "relative",
+    whiteSpace: "nowrap",
+
+    "&:hover": {
+      color: goldHover,
+      backgroundColor: "transparent",
+    },
+
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      bottom: 3,
+      left: "50%",
+      width: 0,
+      height: "2px",
+      backgroundColor: gold,
+      transition: "0.3s",
+      transform: "translateX(-50%)",
+    },
+
+    "&:hover::after": {
+      width: "65%",
+    },
+  };
+
+  // Gold Button Style
+  const goldButtonStyle = {
+    backgroundColor: gold,
+    color: "#111111",
+    fontWeight: "bold",
+    textTransform: "none",
+    px: 2.5,
+    py: 1,
+
+    "&:hover": {
+      backgroundColor: goldHover,
+    },
+  };
+
+  // Mobile Menu Item
+  const mobileMenuStyle = {
+    py: 1.5,
+    px: 2.5,
+    color: textColor,
+    "&:hover": {
+      backgroundColor: isDark ? "#292929" : "#F5F5F5",
+      color: goldHover,
+    },
   };
 
   return (
-    <Box
-      sx={{
-        width: '100%',
-        minWidth: 0,
-      }}
-    >
+    <Box sx={{ width: "100%", minWidth: 0 }}>
       <AppBar
-        position="static"
+        position="sticky"
         elevation={0}
         sx={{
-          backgroundColor: '#f5f5f7',
-          color: 'black',
-          boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
+          backgroundColor: background,
+          color: textColor,
+          borderBottom: `1px solid ${borderColor}`,
+          zIndex: 1100,
+          transition: "background-color 0.3s ease",
         }}
       >
         <Toolbar
           sx={{
-            px: { xs: 1, sm: 2, md: 3 },
-            gap: { xs: 0.5, sm: 1 },
-            minHeight: { xs: 56, sm: 64 },
+            maxWidth: 1450,
+            width: "100%",
+            mx: "auto",
+            px: { xs: 2, sm: 3, md: 4 },
+            minHeight: { xs: 64, md: 76 },
+            gap: 1,
           }}
         >
-          {/* Store logo */}
+          {/* ================= LOGO ================= */}
+
           <Typography
-            variant="h6"
             component={Link}
             to="/"
             sx={{
-              mr: { xs: 1, sm: 2, lg: 3 },
-              fontSize: { xs: '1rem', sm: '1.25rem' },
-              fontWeight: 'bold',
-              color: 'inherit',
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
+              textDecoration: "none",
+              color: textColor,
+              fontWeight: 900,
+              fontSize: { xs: 23, md: 28 },
+              letterSpacing: 0.5,
+              whiteSpace: "nowrap",
+              mr: { xs: 0, lg: 3 },
+              transition: "0.3s",
+
+              "&:hover": {
+                opacity: 0.85,
+              },
             }}
           >
-            Kashop Store
+            Ka
+            <Box
+              component="span"
+              sx={{
+                color: gold,
+              }}
+            >
+              Shop
+            </Box>
           </Typography>
 
-          {/* Mobile menu button */}
-          <IconButton
-            color="inherit"
-            aria-label="Open navigation menu"
-            onClick={handleMenuOpen}
+          {/* ================= DESKTOP NAVIGATION ================= */}
+
+          <Box
             sx={{
-              display: { xs: 'flex', lg: 'none' },
-              ml: 'auto',
+              flexGrow: 1,
+              display: { xs: "none", lg: "flex" },
+              alignItems: "center",
+              gap: 0.5,
+            }}
+          >
+            <Button
+              component={Link}
+              to="/"
+              sx={navButtonStyle}
+            >
+              {t("Home")}
+            </Button>
+
+            <Button
+              component={Link}
+              to="/products"
+              sx={navButtonStyle}
+            >
+              {t("Products")}
+            </Button>
+
+            <Button
+              component={Link}
+              to="/categories"
+              sx={navButtonStyle}
+            >
+              {t("Categories")}
+            </Button>
+
+            {/* Cart */}
+
+            <Button
+              component={Link}
+              to="/cart"
+              sx={navButtonStyle}
+              startIcon={
+                <Badge
+                  badgeContent={cartCount}
+                  color="warning"
+                  max={99}
+                  sx={{
+                    "& .MuiBadge-badge": {
+                      fontWeight: "bold",
+                    },
+                  }}
+                >
+                  <ShoppingCartOutlined />
+                </Badge>
+              }
+            >
+              {t("Cart")}
+            </Button>
+
+            {/* Profile */}
+
+            <Button
+              component={Link}
+              to="/profile"
+              sx={{
+                ...navButtonStyle,
+                px: 1.5,
+              }}
+            >
+              {t("Profile")}
+            </Button>
+          </Box>
+
+          {/* ================= DESKTOP CONTROLS ================= */}
+
+          <Box
+            sx={{
+              display: { xs: "none", lg: "flex" },
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
+            {/* Language */}
+
+            <Button
+              onClick={changeLanguage}
+              sx={{
+                color: textColor,
+                fontWeight: "bold",
+                minWidth: 40,
+                "&:hover": {
+                  color: gold,
+                  backgroundColor: "transparent",
+                },
+              }}
+            >
+              {i18n.language === "ar" ? "EN" : "AR"}
+            </Button>
+
+            {/* Theme Toggle */}
+
+            <Tooltip
+              title={isDark ? "Light Mode" : "Dark Mode"}
+            >
+              <IconButton
+                onClick={toggleMode}
+                aria-label="Toggle theme"
+                sx={{
+                  color: textColor,
+                  "&:hover": {
+                    color: gold,
+                    backgroundColor: isDark
+                      ? "#292929"
+                      : "#F5F5F5",
+                  },
+                }}
+              >
+                {isDark ? (
+                  <Brightness7Outlined />
+                ) : (
+                  <Brightness4Outlined />
+                )}
+              </IconButton>
+            </Tooltip>
+
+            {/* Authentication */}
+
+            {!token ? (
+              <>
+                <Button
+                  component={Link}
+                  to="/login"
+                  sx={{
+                    color: textColor,
+                    fontWeight: "bold",
+                    textTransform: "none",
+                    "&:hover": {
+                      color: gold,
+                      backgroundColor: "transparent",
+                    },
+                  }}
+                >
+                  {t("Login")}
+                </Button>
+
+                <Button
+                  component={Link}
+                  to="/register"
+                  variant="contained"
+                  sx={goldButtonStyle}
+                >
+                  {t("Register")}
+                </Button>
+              </>
+            ) : (
+              <Button
+                onClick={handleLogout}
+                variant="contained"
+                sx={goldButtonStyle}
+              >
+                {t("Logout")}
+              </Button>
+            )}
+          </Box>
+
+          {/* ================= MOBILE MENU BUTTON ================= */}
+
+          <IconButton
+            onClick={handleMenuOpen}
+            aria-label="Open navigation menu"
+            sx={{
+              display: { xs: "flex", lg: "none" },
+              ml: "auto",
+              color: textColor,
+              borderRadius: 2,
+
+              "&:hover": {
+                backgroundColor: isDark
+                  ? "#292929"
+                  : "#F5F5F5",
+              },
             }}
           >
             <MenuIcon />
           </IconButton>
 
-          {/* Mobile menu */}
+          {/* ================= MOBILE MENU ================= */}
+
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
             onClose={handleMenuClose}
+            anchorOrigin={{
+              vertical: "bottom",
+              horizontal: "right",
+            }}
+            transformOrigin={{
+              vertical: "top",
+              horizontal: "right",
+            }}
             slotProps={{
               paper: {
                 sx: {
-                  minWidth: 190,
+                  minWidth: 230,
+                  mt: 1.5,
+                  borderRadius: 2,
+                  backgroundColor: background,
+                  color: textColor,
+                  border: `1px solid ${borderColor}`,
+                  boxShadow: "0 8px 25px rgba(0,0,0,0.15)",
+
+                  "& .MuiMenuItem-root": {
+                    fontSize: 15,
+                  },
                 },
               },
             }}
@@ -124,160 +415,128 @@ export default function Navbar() {
               component={Link}
               to="/"
               onClick={handleMenuClose}
+              sx={mobileMenuStyle}
             >
-              {t('Home')}
+              {t("Home")}
             </MenuItem>
 
             <MenuItem
               component={Link}
               to="/products"
               onClick={handleMenuClose}
+              sx={mobileMenuStyle}
             >
-              {t('Products')}
+              {t("Products")}
             </MenuItem>
 
             <MenuItem
               component={Link}
               to="/categories"
               onClick={handleMenuClose}
+              sx={mobileMenuStyle}
             >
-              {t('Categories')}
+              {t("Categories")}
             </MenuItem>
 
             <MenuItem
               component={Link}
               to="/cart"
               onClick={handleMenuClose}
+              sx={mobileMenuStyle}
             >
-              {t('Cart')} ({cartCount})
+              <ShoppingCartOutlined sx={{ mr: 1 }} />
+              {t("Cart")} ({cartCount})
             </MenuItem>
 
             <MenuItem
               component={Link}
               to="/profile"
               onClick={handleMenuClose}
+              sx={mobileMenuStyle}
             >
-              {t('Profile')}
+              {t("Profile")}
             </MenuItem>
+
+            <Divider
+              sx={{
+                borderColor: borderColor,
+                my: 1,
+              }}
+            />
+
+            {/* Language */}
 
             <MenuItem
               onClick={() => {
                 changeLanguage();
                 handleMenuClose();
               }}
+              sx={mobileMenuStyle}
             >
-              {i18n.language === 'ar' ? 'English' : 'العربية'}
+              {i18n.language === "ar"
+                ? "English"
+                : "العربية"}
             </MenuItem>
+
+            {/* Theme */}
 
             <MenuItem
               onClick={() => {
                 toggleMode();
                 handleMenuClose();
               }}
+              sx={mobileMenuStyle}
             >
-              {mode === 'light' ? 'Dark Mode' : 'Light Mode'}
+              {isDark ? (
+                <Brightness7Outlined sx={{ mr: 1 }} />
+              ) : (
+                <Brightness4Outlined sx={{ mr: 1 }} />
+              )}
+
+              {isDark ? "Light Mode" : "Dark Mode"}
             </MenuItem>
 
-            {!token ? (
-              [
-                <MenuItem
-                  key="login"
-                  component={Link}
-                  to="/login"
-                  onClick={handleMenuClose}
-                >
-                  {t('Login')}
-                </MenuItem>,
+            <Divider
+              sx={{
+                borderColor: borderColor,
+                my: 1,
+              }}
+            />
 
-                <MenuItem
-                  key="register"
-                  component={Link}
-                  to="/register"
-                  onClick={handleMenuClose}
-                >
-                  {t('Register')}
-                </MenuItem>,
-              ]
-            ) : (
-              <MenuItem onClick={handleLogout}>
-                {t('Logout')}
-              </MenuItem>
-            )}
-          </Menu>
-
-          {/* Desktop navigation links */}
-          <Box
-            sx={{
-              flexGrow: 1,
-              minWidth: 0,
-              display: { xs: 'none', lg: 'flex' },
-              alignItems: 'center',
-              flexWrap: 'wrap',
-            }}
-          >
-            <Button color="inherit" component={Link} to="/">
-              {t('Home')}
-            </Button>
-
-            <Button color="inherit" component={Link} to="/products">
-              {t('Products')}
-            </Button>
-
-            <Button color="inherit" component={Link} to="/categories">
-              {t('Categories')}
-            </Button>
-
-
-            <Button color="inherit" component={Link} to="/cart">
-              {t('Cart')} ({cartCount})
-            </Button>
-
-            <Button color="inherit" component={Link} to="/profile">
-              {t('Profile')}
-            </Button>
-          </Box>
-
-          {/* Desktop language, theme, and account controls */}
-          <Box
-            sx={{
-              display: { xs: 'none', lg: 'flex' },
-              alignItems: 'center',
-              gap: 0.5,
-              flexShrink: 0,
-            }}
-          >
-            <Button color="inherit" onClick={changeLanguage}>
-              {i18n.language === 'ar' ? 'EN' : 'AR'}
-            </Button>
-
-            <Button color="inherit" onClick={toggleMode}>
-              {mode === 'light' ? 'Dark' : 'Light'}
-            </Button>
+            {/* Authentication */}
 
             {!token ? (
               <>
-                <Button
-                  color="inherit"
+                <MenuItem
                   component={Link}
                   to="/login"
+                  onClick={handleMenuClose}
+                  sx={mobileMenuStyle}
                 >
-                  {t('Login')}
-                </Button>
+                  {t("Login")}
+                </MenuItem>
 
-                <Button
-                  color="inherit"
+                <MenuItem
                   component={Link}
                   to="/register"
+                  onClick={handleMenuClose}
+                  sx={mobileMenuStyle}
                 >
-                  {t('Register')}
-                </Button>
+                  {t("Register")}
+                </MenuItem>
               </>
             ) : (
-              <Button color="inherit" onClick={handleLogout}>
-                {t('Logout')}
-              </Button>
+              <MenuItem
+                onClick={handleLogout}
+                sx={{
+                  ...mobileMenuStyle,
+                  color: "#D9534F",
+                }}
+              >
+                {t("Logout")}
+              </MenuItem>
             )}
-          </Box>
+          </Menu>
         </Toolbar>
       </AppBar>
     </Box>

@@ -11,7 +11,7 @@ const resources = {
       Login: 'Login',
       Register: 'Register',
       Logout: 'Logout',
-      Profile: 'Profile,'
+      Profile: 'Profile'
 
       
    
